@@ -1,6 +1,6 @@
 import sys
 import pygame
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT, ASTEROID_KINDS, ASTEROID_MAX_RADIUS, ASTEROID_MIN_RADIUS, ASTEROID_SPAWN_RATE
+from constants import *
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
@@ -17,10 +17,9 @@ def main():
     asteroids = pygame.sprite.Group()
     shots = pygame.sprite.Group()
 
-    Shot.containers = (shots, updatable, drawable)
-
     Asteroid.containers = (asteroids, updatable, drawable)
-    AsteroidField.containers = (updatable)
+    Shot.containers = (shots, updatable, drawable)
+    AsteroidField.containers = updatable
     asteroid_field = AsteroidField()
     
     # instruction to add players to these container groups
@@ -31,21 +30,31 @@ def main():
 
     while True:
          # Check for window closing and quit program if so
-         for event in pygame.event.get():
+        for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-         screen.fill("black")
-         updatable.update(dt)
-         for asteroid in asteroids:
-             if player.collision_check(asteroid):
+            
+        updatable.update(dt)
+
+        for asteroid in asteroids:
+            if player.collision_check(asteroid):
                  sys.exit("Game Over!")
-         for item in drawable:
+
+            for shot in shots:
+                if asteroid.collision_check(shot):
+                    shot.kill()
+                    asteroid.kill()
+
+        screen.fill("black")
+
+        for item in drawable:
              item.draw(screen)
+        
 
-         pygame.display.flip()
+        pygame.display.flip()
 
-         # Restrict framerate to 60FPS tp use less of CPU
-         dt = clock.tick(60) / 1000
+        # Restrict framerate to 60FPS tp use less of CPU
+        dt = clock.tick(60) / 1000
 
 if __name__ == "__main__":
     main()
